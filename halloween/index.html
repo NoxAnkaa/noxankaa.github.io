@@ -113,7 +113,7 @@ dialog textarea{resize:vertical;line-height:1.45}
 dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 dialog p{margin:10px 0 0;font-size:14px;line-height:1.45}
 dialog button.soft{background:var(--line);color:var(--panel-ink)}
-.tinh *,.tinh *::before,.tinh *::after{animation:none!important;transition:none!important}
+.tinh *,.tinh *::before,.tinh *::after{animation:none!important;transition:none!important}.tinh #dentroi,.tinh #m4{display:none}
 #dentroi{position:fixed;inset:0 0 24vh 0;overflow:hidden;pointer-events:none}
 #dentroi svg{position:absolute;bottom:-12vh;animation:denbay linear infinite}
 @keyframes denbay{0%{transform:translate(0,0) rotate(-3deg);opacity:0}16%{opacity:1}35%{transform:translate(28px,-42vh) rotate(3deg)}65%{transform:translate(-18px,-78vh) rotate(-3deg)}92%{opacity:1}100%{transform:translate(14px,-122vh) rotate(2deg);opacity:0}}
@@ -264,9 +264,12 @@ const topLevel = window.top === window;
 // Thiệp vốn để xem chuyển động nên luôn bật; ai cần thì bấm nút giảm (nút hiện khi máy đang đặt giảm hoạt ảnh).
 let calm = false; try { calm = localStorage.getItem('tinh') === '1'; } catch {}
 if (calm) document.documentElement.classList.add('tinh');
+// doiDong(f): f chạy lúc mở trang và chạy lại mỗi lần bật hoặc tắt chuyển động, nên bấm nút không phải tải lại trang, không mất gì đang xem
+const DONG9 = [], doiDong = f => { DONG9.push(f); f(); };
 if (calm || matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const b = document.createElement('button'); b.className = 'soft ic'; b.title = calm ? 'Bật chuyển động' : 'Giảm chuyển động'; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${calm ? '<path d="M8 5.500v13l10.500-6.500z"/>' : '<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h15.500a2.500 2.500 0 1 1-2.500 2.500M3 16h7.500a2.300 2.300 0 1 1-2.300 2.300"/><path d="M4 21L20 3"/>'}</svg>`;
-  b.onclick = () => { try { localStorage.setItem('tinh', calm ? '0' : '1'); } catch {} location.reload(); }; document.querySelector('.top').prepend(b); document.documentElement.classList.add('cog');
+  const b = document.createElement('button'), veN = () => { b.title = calm ? 'Bật chuyển động' : 'Giảm chuyển động'; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${calm ? '<path d="M8 5.500v13l10.500-6.500z"/>' : '<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h15.500a2.500 2.500 0 1 1-2.500 2.500M3 16h7.500a2.300 2.300 0 1 1-2.300 2.300"/><path d="M4 21L20 3"/>'}</svg>`; };
+  b.id = 'nutdong'; b.type = 'button'; b.className = 'soft ic'; veN();
+  b.onclick = () => { calm = !calm; try { localStorage.setItem('tinh', calm ? '1' : '0'); } catch {} document.documentElement.classList.toggle('tinh', calm); veN(); for (const f of DONG9) try { f(); } catch (e) { console.error(e); } }; document.querySelector('.top').prepend(b); document.documentElement.classList.add('cog');
 }
 const $ = id => document.getElementById(id);
 const enc = a => {
@@ -355,7 +358,7 @@ const SAO = '<svg viewBox="0 0 20 20" style="display:block"><path d="M10 0q1.500
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="dt1" cx=".5" cy=".86" r=".95"><stop offset="0" stop-color="#fffbd6"/><stop offset=".22" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ff9436"/><stop offset="1" stop-color="#c9401c"/></radialGradient><radialGradient id="dt2"><stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset=".5" stop-color="#ff8a3a" stop-opacity=".18"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient></defs></svg>');
 const DENTROI = '<circle cx="50" cy="66" r="50" fill="url(#dt2)"/><path d="M24 40Q26 14 50 13 74 14 76 40L68 92Q50 99 32 92z" fill="url(#dt1)"/><path d="M41 14Q33 50 41 95M59 14Q67 50 59 95" fill="none" stroke="#b8421c" stroke-opacity=".35" stroke-width="1.200"/><path d="M32 90Q50 97 68 90L67 95Q50 102 33 95z" fill="#8a2c1c"/><ellipse cx="50" cy="88" rx="9" ry="7" fill="#fffef0"/>';
 function denTroi(n) {
-  if (calm) return; const d = document.createElement('div'); d.id = 'dentroi'; d.setAttribute('aria-hidden', 'true');
+  const d = document.createElement('div'); d.id = 'dentroi'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = Array.from({ length: n }, (_, i) => { const w = 18 + i * 17 % 30, t = 26 + i * 13 % 22 - w * .1; return `<svg viewBox="0 0 100 116" width="${w * 1.7 | 0}" style="left:${(i * 61 + 7) % 96}%;animation-duration:${t}s;animation-delay:-${(i * 37 % 100) / 100 * t}s">${DENTROI}</svg>`; }).join(''); return d;
 }
 // Đồ trang trí hai bên của cảnh 1200x800 luôn nằm trọn trong màn hình: đẩy vào mép, chật thì thu nhỏ, chật quá thì ẩn.
@@ -598,7 +601,7 @@ function moBang(t, thu, xong) { bvD = bvDoc(t); bvCu = []; bvXong = xong; bvThu 
 // ---------- Trời, trăng, đồi, cây khô ----------
 {
   const denDay = [[-30, 420], [380, 820], [780, 1230]].map(([a, b]) => { let s = `<path d="M${a} -6Q${(a + b) / 2} 84 ${b} -6" fill="none" stroke="#0f061c" stroke-width="3"/>`; for (let i = 1; i < 10; i++) { const t = i / 10, x = a + (b - a) * t, y = -6 + 180 * t * (1 - t), c = ['#ff8a21', '#b06bff', '#7dff72', '#ff5fa2'][i % 4]; s += `<g class="lua" style="animation-delay:-${i * .37}s"><circle cx="${x}" cy="${y + 13}" r="26" fill="url(#den${i % 4})"/><path d="M${x - 3} ${y}h6v5h-6z" fill="#0f061c"/><path d="M${x} ${y + 5}c9 0 9 9 5 14l-5 5-5-5c-4-5-4-14 5-14z" fill="${c}"/></g>`; } return s; }).join('');
-  if (!calm) $('doi').innerHTML = [[20, 46, 38, -3], [52, 34, 47, -22], [36, 40, 42, -31]].map(([t, w, d, l]) => `<svg class="mabay" data-cham="ma" viewBox="-50 -100 100 130" width="${w}" style="top:${t}%;animation-duration:${d}s;animation-delay:${l}s"><path d="M0-90C34-90 40-56 40-20V20q-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0v-40C-40-56-34-90 0-90z" fill="#f3eaff"/><ellipse cx="-13" cy="-52" rx="6" ry="9" fill="#2a0d36"/><ellipse cx="13" cy="-52" rx="6" ry="9" fill="#2a0d36"/><ellipse cy="-32" rx="7" ry="8" fill="#2a0d36"/><circle cx="-24" cy="-40" r="6" fill="#ff9ac0"/><circle cx="24" cy="-40" r="6" fill="#ff9ac0"/></svg>`).join('') + [[14, 54, 19, 0], [34, 34, 24, -7], [24, 26, 28, -16], [46, 40, 21, -12], [8, 30, 26, -21]].map(([t, w, d, l]) => `<svg viewBox="-60 -24 120 40" width="${w * 1.6}" style="top:${t}%;animation-duration:${d}s;animation-delay:${l}s"><path d="M0 0C-6-14-14-14-18-8-30-22-48-20-58-6-46-10-38-6-34 4-28-2-20-2-16 6-10 2-4 4 0 12 4 4 10 2 16 6 20-2 28-2 34 4 38-6 46-10 58-6 48-20 30-22 18-8 14-14 6-14 0 0z" fill="#2a0d36"/></svg>`).join('');
+  doiDong(() => { $('doi').innerHTML = calm ? '' : [[20, 46, 38, -3], [52, 34, 47, -22], [36, 40, 42, -31]].map(([t, w, d, l]) => `<svg class="mabay" data-cham="ma" viewBox="-50 -100 100 130" width="${w}" style="top:${t}%;animation-duration:${d}s;animation-delay:${l}s"><path d="M0-90C34-90 40-56 40-20V20q-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0v-40C-40-56-34-90 0-90z" fill="#f3eaff"/><ellipse cx="-13" cy="-52" rx="6" ry="9" fill="#2a0d36"/><ellipse cx="13" cy="-52" rx="6" ry="9" fill="#2a0d36"/><ellipse cy="-32" rx="7" ry="8" fill="#2a0d36"/><circle cx="-24" cy="-40" r="6" fill="#ff9ac0"/><circle cx="24" cy="-40" r="6" fill="#ff9ac0"/></svg>`).join('') + [[14, 54, 19, 0], [34, 34, 24, -7], [24, 26, 28, -16], [46, 40, 21, -12], [8, 30, 26, -21]].map(([t, w, d, l]) => `<svg viewBox="-60 -24 120 40" width="${w * 1.6}" style="top:${t}%;animation-duration:${d}s;animation-delay:${l}s"><path d="M0 0C-6-14-14-14-18-8-30-22-48-20-58-6-46-10-38-6-34 4-28-2-20-2-16 6-10 2-4 4 0 12 4 4 10 2 16 6 20-2 28-2 34 4 38-6 46-10 58-6 48-20 30-22 18-8 14-14 6-14 0 0z" fill="#2a0d36"/></svg>`).join(''); });
   $('bg').innerHTML = `<defs>${['#ff8a21', '#b06bff', '#7dff72', '#ff5fa2'].map((c, i) => `<radialGradient id="den${i}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><path d="M96 800C110 640 90 560 60 470M92 610Q130 540 170 520M170 520q14-24 10-54M170 520q30-4 46-26M84 560Q40 530 10 530M66 490Q84 440 74 400M66 490Q40 450 20 440" fill="none" stroke="#1c0826" stroke-width="13" stroke-linecap="round"/><g transform="translate(1200 40) scale(-.92 1)"><path d="M96 800C110 640 90 560 60 470M92 610Q130 540 170 520M170 520q14-24 10-54M170 520q30-4 46-26M84 560Q40 530 10 530M66 490Q84 440 74 400M66 490Q40 450 20 440" fill="none" stroke="#1c0826" stroke-width="13" stroke-linecap="round"/></g>` + denDay;
 }
 // ---------- Mười hai căn nhà, mỗi nhà một chủ; khung 260x430, cửa giữa chân nhà ----------
@@ -871,8 +874,9 @@ function chayHoi(t) {
     }
     m.b.classList.toggle('di', di); datQ(m);
   }
-  requestAnimationFrame(chayHoi);
+  if (calm) dangH = 0; else requestAnimationFrame(chayHoi);
 }
+let dangH = 0;
 const CAU = (() => { let s = '<path d="M46-500V78" stroke="#ffe9c4" stroke-width="2.500"/><defs><clipPath id="cauc"><circle cx="46" cy="122" r="44"/></clipPath><radialGradient id="caug" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#c9b6f0"/><stop offset="1" stop-color="#4a2a80"/></radialGradient></defs><circle cx="46" cy="122" r="44" fill="url(#caug)"/><g clip-path="url(#cauc)">'; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const y = 78 + i * 9.8, r = Math.sqrt(Math.max(0, 1 - ((y + 5 - 122) / 44) ** 2)), x0 = 46 - 44 * r * Math.cos(j * Math.PI / 9), x1 = 46 - 44 * r * Math.cos((j + 1) * Math.PI / 9); if ((i * 5 + j * 3) % 4 < 3) s += `<rect class="o" style="animation-delay:-${(i * 7 + j * 5) % 9 / 10}s" x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, x1 - x0 - 1).toFixed(1)}" height="8.800" fill="${['#ffffff', '#ff9ad0', '#8ff0ff', '#ffe28a', '#c9a0ff'][(i + j * 2) % 5]}"/>`; } return `<svg viewBox="0 0 92 168">${s}</g><circle cx="46" cy="122" r="44" fill="none" stroke="#2a1040" stroke-width="2" opacity=".5"/></svg>`; })();
 const NHACVU = [132, [['A4:.5 A4:.5 C5:.5 A4:.5 E5:1 D5:.5 C5:.5 B4:.5 B4:.5 D5:.5 B4:.5 G#4:2 A4:.5 A4:.5 C5:.5 A4:.5 E5:1 F5:.5 E5:.5 D5:.5 C5:.5 B4:.5 G#4:.5 A4:2 E5:.5 E5:.5 E5:.5 D5:.5 C5:1 A4:1 D5:.5 D5:.5 D5:.5 C5:.5 B4:1 G#4:1 C5:.5 B4:.5 A4:.5 C5:.5 F5:1 E5:1 D5:.5 B4:.5 C5:.5 G#4:.5 A4:1 A5:1', .075], ['A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 E2:.5 E3:.5 E2:.5 E3:.5 E2:.5 E3:.5 E2:.5 E3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 E2:.5 E3:.5 E2:.5 E3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 E2:.5 E3:.5 E2:.5 E3:.5 E2:.5 E3:.5 E2:.5 E3:.5 F2:.5 F3:.5 F2:.5 F3:.5 F2:.5 F3:.5 F2:.5 F3:.5 E2:.5 E3:.5 E2:.5 E3:.5 A2:.5 A3:.5 A2:.5 A3:.5', .085]]];
 function vuHoi(cuoi) {
@@ -883,7 +887,7 @@ function vuHoi(cuoi) {
   if (cuoi !== 1) say('Vũ hội quái vật', 'Cả phố ra nhảy rồi. Chạm từng con để xem trò riêng của nó.'); if (calm) dan.forEach(m => { m.x = m.tx; m.y = m.ty; datQ(m); });
 }
 function tatVu() { if (!vu) return; clearTimeout(vu.t); clearInterval(vu.g); vu = null; lop.classList.remove('day'); document.body.classList.remove('vuhoi'); $('vu').classList.remove('sang'); $('cau').classList.remove('sang'); vuNut.textContent = 'Vũ hội quái vật'; dan.forEach(m => { m.b.classList.remove('nhay'); m.s = m.x + $('pho').scrollLeft; }); xepHoi(); if (calm) datNha(); nhac.dat(...NHACPHO); let m = true; try { m = localStorage.getItem('nhac') !== '0'; } catch {} if (m && touched) nhac.choi(); if (!ban && !bi && xong < NHA.length) say('Chọn một căn nhà', LOIDAU); }
-dan.forEach((m, i) => m.b.classList.add('k' + i % 3)); const veNha = () => { xepHoi(); datNha(); }; if (calm) { addEventListener('resize', veNha); $('pho').addEventListener('scroll', () => !vu && datNha()); }
+dan.forEach((m, i) => m.b.classList.add('k' + i % 3)); const veNha = () => { xepHoi(); datNha(); }; addEventListener('resize', () => calm && veNha()); $('pho').addEventListener('scroll', () => calm && !vu && datNha());
 cham({
   ma(g) { // bắt được ma nhỏ bay ngang thì thêm một viên kẹo
     if (g.style.visibility === 'hidden') return; const [x, y] = giua(g); g.style.visibility = 'hidden'; setTimeout(() => g.style.visibility = '', 9000); bell(523, 0, .09); bell(392, .12, .08); bell(784, .26, .07); hiss(.12, .5, 700, 1600, 'bandpass'); toe(x, y, { n: 14, c: ['#fff', '#e4d4ff', '#b9ff8f'], r: 70, s: 10, g: -40 });
@@ -896,7 +900,7 @@ $('truoc').onclick = () => di(-1); $('sau').onclick = () => di(1);
 $('pho').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); di(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); di(1); } });
 setupMaker(() => [...['f-name', 'f-from', 'f-msg', 'f-thu', 'f-do'].map(i => $(i).value.trim()), biGhi(biCuaMinh)], load);
 const boot = () => { load((a => a && !['vac', 'the', 'nha'].includes(a[0]) ? a : null)(dec(location.hash)) || DEF); veNha(); };
-addEventListener('hashchange', boot); boot(); if (!calm) requestAnimationFrame(chayHoi); setTimeout(() => { if (vu) return; dan.forEach(m => m.xep = 0); xepHoi(); if (calm) datNha(); }, 350);
+addEventListener('hashchange', boot); boot(); doiDong(() => { if (calm) { if (!vu) veNha(); } else if (!dangH) { dangH = 1; truocQ = performance.now(); requestAnimationFrame(chayHoi); } }); setTimeout(() => { if (vu) return; dan.forEach(m => m.xep = 0); xepHoi(); if (calm) datNha(); }, 350);
 troNut.id = 'trothem';
 // ---------- Trò thêm: vạc phù thủy và mê cung bắp ngô ----------
 document.head.insertAdjacentHTML('beforeend', `<style>
