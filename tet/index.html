@@ -113,7 +113,7 @@ dialog textarea{resize:vertical;line-height:1.45}
 dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 dialog p{margin:10px 0 0;font-size:14px;line-height:1.45}
 dialog button.soft{background:var(--line);color:var(--panel-ink)}
-.tinh *,.tinh *::before,.tinh *::after{animation:none!important;transition:none!important}
+.tinh *,.tinh *::before,.tinh *::after{animation:none!important;transition:none!important}.tinh #dentroi,.tinh #m4{display:none}
 #dentroi{position:fixed;inset:0 0 24vh 0;overflow:hidden;pointer-events:none}
 #dentroi svg{position:absolute;bottom:-12vh;animation:denbay linear infinite}
 @keyframes denbay{0%{transform:translate(0,0) rotate(-3deg);opacity:0}16%{opacity:1}35%{transform:translate(28px,-42vh) rotate(3deg)}65%{transform:translate(-18px,-78vh) rotate(-3deg)}92%{opacity:1}100%{transform:translate(14px,-122vh) rotate(2deg);opacity:0}}
@@ -257,9 +257,12 @@ const topLevel = window.top === window;
 // Thiệp vốn để xem chuyển động nên luôn bật; ai cần thì bấm nút giảm (nút hiện khi máy đang đặt giảm hoạt ảnh).
 let calm = false; try { calm = localStorage.getItem('tinh') === '1'; } catch {}
 if (calm) document.documentElement.classList.add('tinh');
+// doiDong(f): f chạy lúc mở trang và chạy lại mỗi lần bật hoặc tắt chuyển động, nên bấm nút không phải tải lại trang, không mất gì đang xem
+const DONG9 = [], doiDong = f => { DONG9.push(f); f(); };
 if (calm || matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const b = document.createElement('button'); b.className = 'soft ic'; b.title = calm ? 'Bật chuyển động' : 'Giảm chuyển động'; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${calm ? '<path d="M8 5.500v13l10.500-6.500z"/>' : '<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h15.500a2.500 2.500 0 1 1-2.500 2.500M3 16h7.500a2.300 2.300 0 1 1-2.300 2.300"/><path d="M4 21L20 3"/>'}</svg>`;
-  b.onclick = () => { try { localStorage.setItem('tinh', calm ? '0' : '1'); } catch {} location.reload(); }; document.querySelector('.top').prepend(b); document.documentElement.classList.add('cog');
+  const b = document.createElement('button'), veN = () => { b.title = calm ? 'Bật chuyển động' : 'Giảm chuyển động'; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${calm ? '<path d="M8 5.500v13l10.500-6.500z"/>' : '<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h15.500a2.500 2.500 0 1 1-2.500 2.500M3 16h7.500a2.300 2.300 0 1 1-2.300 2.300"/><path d="M4 21L20 3"/>'}</svg>`; };
+  b.id = 'nutdong'; b.type = 'button'; b.className = 'soft ic'; veN();
+  b.onclick = () => { calm = !calm; try { localStorage.setItem('tinh', calm ? '1' : '0'); } catch {} document.documentElement.classList.toggle('tinh', calm); veN(); for (const f of DONG9) try { f(); } catch (e) { console.error(e); } }; document.querySelector('.top').prepend(b); document.documentElement.classList.add('cog');
 }
 const $ = id => document.getElementById(id);
 const enc = a => {
@@ -348,7 +351,7 @@ const SAO = '<svg viewBox="0 0 20 20" style="display:block"><path d="M10 0q1.500
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="dt1" cx=".5" cy=".86" r=".95"><stop offset="0" stop-color="#fffbd6"/><stop offset=".22" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ff9436"/><stop offset="1" stop-color="#c9401c"/></radialGradient><radialGradient id="dt2"><stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset=".5" stop-color="#ff8a3a" stop-opacity=".18"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient></defs></svg>');
 const DENTROI = '<circle cx="50" cy="66" r="50" fill="url(#dt2)"/><path d="M24 40Q26 14 50 13 74 14 76 40L68 92Q50 99 32 92z" fill="url(#dt1)"/><path d="M41 14Q33 50 41 95M59 14Q67 50 59 95" fill="none" stroke="#b8421c" stroke-opacity=".35" stroke-width="1.200"/><path d="M32 90Q50 97 68 90L67 95Q50 102 33 95z" fill="#8a2c1c"/><ellipse cx="50" cy="88" rx="9" ry="7" fill="#fffef0"/>';
 function denTroi(n) {
-  if (calm) return; const d = document.createElement('div'); d.id = 'dentroi'; d.setAttribute('aria-hidden', 'true');
+  const d = document.createElement('div'); d.id = 'dentroi'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = Array.from({ length: n }, (_, i) => { const w = 18 + i * 17 % 30, t = 26 + i * 13 % 22 - w * .1; return `<svg viewBox="0 0 100 116" width="${w * 1.7 | 0}" style="left:${(i * 61 + 7) % 96}%;animation-duration:${t}s;animation-delay:-${(i * 37 % 100) / 100 * t}s">${DENTROI}</svg>`; }).join(''); return d;
 }
 // Đồ trang trí hai bên của cảnh 1200x800 luôn nằm trọn trong màn hình: đẩy vào mép, chật thì thu nhỏ, chật quá thì ẩn.
