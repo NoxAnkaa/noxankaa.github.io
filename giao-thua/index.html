@@ -1505,6 +1505,9 @@ const VUI = (() => {
 gomNut($('nut9'), ['mohu', 'wish', 'open']);
 TROC.mau({ '--tn': 'radial-gradient(ellipse 90% 70% at 50% 30%,#0f5a60,#07323a 62%,#04202a)', '--tv': '#ffd27a' });
 { const b = document.createElement('button'); b.id = 'chcp'; b.className = 'soft'; b.textContent = 'Chơi cả phòng'; b.onclick = () => TROC.chon(); const h = $('nut9').querySelector('.gom'), d = () => { const n = innerWidth < 620, k = h.lastElementChild; if (n ? b.parentNode !== k : b.parentNode === k || !b.parentNode) n ? k.prepend(b) : h.before(b); }; d(); addEventListener('resize', d); }
+// đang chơi mà sắp 0 giờ thì nhắc, còn 12 giây thì tự đưa ra xem đếm ngược
+{ const o = document.createElement('div'); o.id = 'trgan'; o.hidden = true; o.innerHTML = '<span role="status"></span><button type="button">Ra xem pháo hoa</button>'; document.head.insertAdjacentHTML('beforeend', '<style>#trgan{position:fixed;z-index:42;left:50%;bottom:86px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 20px);background:#ffd27a;color:#3a1608;border-radius:99px;padding:6px 6px 6px 18px;font-weight:700;font-size:16px;line-height:1.25;box-shadow:0 10px 30px #0008}#trgan[hidden]{display:none}#trgan button{flex:none;min-height:42px;padding:0 16px;font-size:15px}</style>'); document.body.append(o); o.lastChild.onclick = () => $('tr-ve').click();
+  setInterval(() => { const c = target - Date.now(), g = TROC.dang() && c > 0 && c <= 90000; o.hidden = !g; if (!g) return; o.inert = false; o.firstChild.textContent = `Còn ${Math.ceil(c / 1000)} giây nữa là 0 giờ`; if (c <= 12000) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('tr-ve').click(); o.hidden = true; } }, 500); }
 TROC.xong();
 // ---------- Mã QR: tự tính, chế độ byte, cỡ 1 tới 10 ----------
 const MAQR = chu => {
